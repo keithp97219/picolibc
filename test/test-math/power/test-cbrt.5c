@@ -134,6 +134,11 @@ real[] worst_values = {
 	-0x1.c06baeb41bbd638p-775,
 	0x1.aa07176e6bab810ep-16070,
 	-0x1.8bf2709c71f32152p-773,
+	/* binary80, estimate rounded up past 2 */
+	-0x1.ffffffffffffe034p-1072,
+	0x1.ffffffffffff86fap-772,
+	-0x1.fffffffffffa8fa8p-40,
+	0x1.fffffffffffca1e8p611,
 	/* binary128 */
 	-0x1.4de9bfbdfda1c6c3871352a86e1ap4777,
 	-0x1.7c79f41e6e71937c3bec82e3865ap4792,
