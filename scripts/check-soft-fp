@@ -48,6 +48,14 @@ are in hardware and name the runtime functions that implement double
 and the 64-bit integer conversions. Every float (double) math function
 whose objects reach one of those, following the archive's symbol
 references, is then linked on its own to confirm it.
+
+Symbols a plain integer function reading constant data needs are not
+runtime calls: some assemblers leave register names undefined (v850
+gas does for each 'jmp [r31]') and position-independent code refers to
+a base symbol (rx -mpid __pid_base, i386 _GLOBAL_OFFSET_TABLE_). When the signed 64-bit conversion is in hardware, the
+unsigned one is built from it and whatever it calls (v850 __cmpdi2)
+is integer fixup, not a conversion. Names are compared without the
+target's user-label prefix.
 """
 
 import os
@@ -71,6 +79,7 @@ KNOWN = {
 }
 
 PROBES = {
+    'base': 'int f(int a) { static const int t[4] = { 1, 2, 3, 5 }; return t[a & 3]; }',
     'float': 'float f(float a, float b) { return a * b + a / b - (a < b); }',
     'double': 'double f(double a, double b) { return a * b + a / b - (a < b); }',
     'double_ops': '''
@@ -93,14 +102,10 @@ PROBES = {
         long long d2l(double a) { return (long long)a; }
         unsigned long long d2ul(double a) { return (unsigned long long)a; }
     ''',
-    'l2f': '''
-        float l2f(long long a) { return (float)a; }
-        float ul2f(unsigned long long a) { return (float)a; }
-    ''',
-    'l2d': '''
-        double l2d(long long a) { return (double)a; }
-        double ul2d(unsigned long long a) { return (double)a; }
-    ''',
+    'l2f': 'float l2f(long long a) { return (float)a; }',
+    'ul2f': 'float ul2f(unsigned long long a) { return (float)a; }',
+    'l2d': 'double l2d(long long a) { return (double)a; }',
+    'ul2d': 'double ul2d(unsigned long long a) { return (double)a; }',
 }
 
 
@@ -108,7 +113,17 @@ def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True)
 
 
-def probe(cc, tmp, name):
+def label_prefix(cc):
+    r = run(cc + ['-E', '-dM', '-x', 'c', os.devnull])
+    m = re.search(r'^#define __USER_LABEL_PREFIX__ (\S*)', r.stdout, re.M)
+    return m.group(1) if m else ''
+
+
+def cname(sym):
+    return sym[len(PREFIX):] if sym.startswith(PREFIX) else sym
+
+
+def probe(cc, tmp, name, base=frozenset()):
     src = os.path.join(tmp, name + '.c')
     obj = os.path.join(tmp, name + '.o')
     with open(src, 'w') as f:
@@ -117,7 +132,13 @@ def probe(cc, tmp, name):
     if r.returncode != 0:
         sys.exit('probe %s failed: %s' % (name, r.stderr))
     r = run([NM, '-u', obj])
-    return set(l.split()[-1] for l in r.stdout.splitlines() if l.strip())
+    return set(l.split()[-1] for l in r.stdout.splitlines() if l.strip()) - base
+
+
+def conv(cc, tmp, to, base):
+    """runtime functions converting 64-bit integers to type 'to'"""
+    signed = probe(cc, tmp, 'l2' + to, base)
+    return signed | probe(cc, tmp, 'ul2' + to, base) if signed else set()
 
 
 def archive(lib):
@@ -179,17 +200,19 @@ def link_check(cc, lib, tmp, fn, bad):
 def check(cc, lib, tmp, names, bad, what, defs, undefs):
     fails = 0
     for fn in names:
-        if fn in EXEMPT or not (reach(fn, defs, undefs) & bad):
+        if cname(fn) in EXEMPT or not (reach(fn, defs, undefs) & bad):
             continue
         got = link_check(cc, lib, tmp, fn, bad)
         if got is None:
             got = sorted(reach(fn, defs, undefs) & bad)
         if not got:
             continue
-        if fn in KNOWN:
-            print('known: %s uses %s (%s)' % (fn, ' '.join(got), KNOWN[fn]))
+        got = ' '.join(cname(s) for s in got)
+        name = cname(fn)
+        if name in KNOWN:
+            print('known: %s uses %s (%s)' % (name, got, KNOWN[name]))
             continue
-        print('%s uses %s with %s in hardware' % (fn, ' '.join(got), what))
+        print('%s uses %s with %s in hardware' % (name, got, what))
         fails += 1
     return fails
 
@@ -199,21 +222,23 @@ if len(sys.argv) < 5 or sys.argv[3] != '--':
 NM = sys.argv[1]
 LIB = sys.argv[2]
 CC = sys.argv[4:]
+PREFIX = label_prefix(CC)
 
 with tempfile.TemporaryDirectory() as tmp:
-    hw_float = not probe(CC, tmp, 'float')
-    hw_double = not probe(CC, tmp, 'double')
+    base = probe(CC, tmp, 'base')
+    hw_float = not probe(CC, tmp, 'float', base)
+    hw_double = not probe(CC, tmp, 'double', base)
     if not hw_float:
         print('no hardware float, nothing to check')
         sys.exit(77)
-    soft_double = set() if hw_double else probe(CC, tmp, 'double_ops')
-    l2f = probe(CC, tmp, 'l2f')
-    l2d = probe(CC, tmp, 'l2d') if hw_double else set()
+    soft_double = set() if hw_double else probe(CC, tmp, 'double_ops', base)
+    l2f = conv(CC, tmp, 'f', base)
+    l2d = conv(CC, tmp, 'd', base) if hw_double else set()
 
     defs, undefs, order = archive(LIB)
     # float functions are the public names ending in 'f' with a double twin
-    names = set(s for s in defs if not s.startswith('_'))
-    floats = sorted(s for s in names if s.endswith('f') and s[:-1] in names and s not in NOT_MATH)
+    names = set(s for s in defs if s.startswith(PREFIX) and not cname(s).startswith('_'))
+    floats = sorted(s for s in names if s.endswith('f') and s[:-1] in names and cname(s) not in NOT_MATH)
     doubles = sorted(s[:-1] for s in floats)
 
     fails = check(CC, LIB, tmp, floats, soft_double | l2f, 'float', defs, undefs)
@@ -221,6 +246,7 @@ with tempfile.TemporaryDirectory() as tmp:
         fails += check(CC, LIB, tmp, doubles, l2d | l2f, 'double', defs, undefs)
     print('%d float and %d double functions checked; soft double %s, 64-bit to float %s, to double %s' %
           (len(floats), len(doubles) if hw_double else 0,
-           ' '.join(sorted(soft_double)) or 'none', ' '.join(sorted(l2f)) or 'none',
-           ' '.join(sorted(l2d)) or 'none'))
+           ' '.join(sorted(map(cname, soft_double))) or 'none',
+           ' '.join(sorted(map(cname, l2f))) or 'none',
+           ' '.join(sorted(map(cname, l2d))) or 'none'))
     sys.exit(1 if fails else 0)
