@@ -38,8 +38,8 @@
 #ifndef _TRIG_H_
 #define _TRIG_H_
 
-/* with hardware double, evaluate the 32-bit functions in double */
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+/* with hardware binary64, evaluate the 32-bit functions in binary64 */
+#if FLOAT_LEN == 32 && defined(__HAVE_HW_FLOAT64)
 #define TRIG_DOUBLE_32
 #endif
 

@@ -51,9 +51,9 @@ float_t
 name(tan)(float_t x)
 {
 #ifdef TRIG_DOUBLE_32
-    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
-    double   r, v, s, c;
-    int      n = 0;
+    uint32_t  ix = f32_to_u32(x), ax = ix & 0x7fffffff;
+    __float64 r, v, s, c;
+    int       n = 0;
 
     if (ax <= f32_to_u32(RP_PIO4_HI)) {
         if (ax == 0)
@@ -61,7 +61,7 @@ name(tan)(float_t x)
         /* x + x^3/3 rounds to x below 2^-12; in float for the exceptions */
         if (ax < 0x39800000)
             return x + x * x * x * 0x1.555556p-2f;
-        r = (double)fabsf(x);
+        r = (__float64)fabsf(x);
     } else {
         if (ax >= 0x7f800000)
             return kernel(__math_invalid)(x);

@@ -37,8 +37,7 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED)               \
-    && !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
+#if defined(float_t) && !defined(__MATHF_FIXED) && !defined(__HAVE_HW_FLOAT64)
 
 /* asinpi: asin divided by pi before it is rounded */
 #define ITRIG_PI_SCALE

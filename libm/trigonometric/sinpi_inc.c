@@ -63,7 +63,7 @@ name(sinpi)(float_t x)
     neg = ((k & 2) != 0) != (x < 0);
 #ifdef TRIG_DOUBLE_32
     {
-        double v = (k & 1) ? pi_double_cos((double)r) : pi_double_sin((double)r);
+        __float64 v = (k & 1) ? pi_double_cos((__float64)r) : pi_double_sin((__float64)r);
 
         return (float)(neg ? -v : v);
     }

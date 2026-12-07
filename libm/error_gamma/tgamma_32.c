@@ -37,8 +37,7 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED)               \
-    && !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
+#if defined(float_t) && !defined(__MATHF_FIXED) && !defined(__HAVE_HW_FLOAT64)
 
 #define TG_TINY float_f(0x1p-25)
 #define TG_INT  float_f(0x1p23)
@@ -85,7 +84,7 @@
         float_f(0x1.d0ad6ep-6), float_f(0x1.54c1e8p-7), float_f(0x1.a47c82p-10),  \
         float_f(0x1.7bae02p-11), float_f(0x1.222a5p-18), float_f(0x1.d5606ap-14),
 
-/* With double in hardware, evaluate in double */
+/* With binary64 in hardware, evaluate in binary64 */
 /*
  * Without, carry float pairs: the product below TG_PROD, where it stays
  * small enough to split without fma, Stirling's series and exp above

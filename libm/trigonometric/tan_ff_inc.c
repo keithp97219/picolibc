@@ -67,16 +67,16 @@ two_t
 name(_tan_ff)(float_t x)
 {
 #ifdef TRIG_DOUBLE_32
-    uint32_t ax = f32_to_u32(x) & 0x7fffffff;
-    double   r, v, s, c;
-    float_t  h;
-    int      n = 0;
+    uint32_t  ax = f32_to_u32(x) & 0x7fffffff;
+    __float64 r, v, s, c;
+    float_t   h;
+    int       n = 0;
 
     /* x^3/3 is below 2^-50 x */
     if (ax < 0x33000000)
         return (two_t) { x, float_f(0.0) };
     if (ax <= f32_to_u32(RP_PIO4_HI))
-        r = (double)x;
+        r = (__float64)x;
     else {
         r = trig_double_rem(x, ax, &n);
         if (x < 0)
@@ -86,7 +86,7 @@ name(_tan_ff)(float_t x)
     c = trig_double_cos(r);
     v = (n & 1) ? -c / s : s / c;
     h = (float)v;
-    return (two_t) { h, (float)(v - (double)h) };
+    return (two_t) { h, (float)(v - (__float64)h) };
 #else
     trig_rem_t y;
     two_t      t;

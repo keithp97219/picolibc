@@ -36,29 +36,28 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_FLOAT64)
 
 #include "../exponential/exp_core_32.h"
 
 #include "../exponential/exp_dbl_inc.h"
 
-/* (e + 1/e) / 2 with e = exp(|x|), in double */
+/* (e + 1/e) / 2 with e = exp(|x|), in binary64 */
 float_t
 name(cosh)(float_t x)
 {
-    uint32_t ix = f32_to_u32(x) & 0x7fffffff;
-    double   e;
+    uint32_t  ix = f32_to_u32(x) & 0x7fffffff;
+    __float64 e;
 
     if (ix >= 0x42800000) {
         if (ix > 0x7f800000)
             return clang_barrier_nan(x) + x;
         if (ix >= 0x42c80000)
             return isinf(x) ? name(fabs)(x) : kernel(__math_oflow)(0);
-        e = expd((double)name(fabs)(x));
+        e = expd((__float64)name(fabs)(x));
         return expd_round(0.5 * (e + 1.0 / e), 0);
     }
-    e = expd((double)name(fabs)(x));
+    e = expd((__float64)name(fabs)(x));
     return (float_t)(0.5 * (e + 1.0 / e));
 }
 

@@ -48,9 +48,9 @@ void
 name(sincos)(float_t x, float_t *s, float_t *c)
 {
 #ifdef TRIG_DOUBLE_32
-    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
-    double   r, sv, cv, t;
-    int      n = 0;
+    uint32_t  ix = f32_to_u32(x), ax = ix & 0x7fffffff;
+    __float64 r, sv, cv, t;
+    int       n = 0;
 
     if (ax <= f32_to_u32(RP_PIO4_HI)) {
         if (ax == 0) {
@@ -64,7 +64,7 @@ name(sincos)(float_t x, float_t *s, float_t *c)
             *c = 1.0f - x * x * 0.5f;
             return;
         }
-        r = (double)fabsf(x);
+        r = (__float64)fabsf(x);
     } else {
         if (ax >= 0x7f800000) {
             *s = *c = kernel(__math_invalid)(x);

@@ -48,12 +48,12 @@ float_t
 name(cos)(float_t x)
 {
 #ifdef TRIG_DOUBLE_32
-    uint32_t ax = f32_to_u32(x) & 0x7fffffff;
-    double   r, v;
-    int      n;
+    uint32_t  ax = f32_to_u32(x) & 0x7fffffff;
+    __float64 r, v;
+    int       n;
 
     if (ax <= f32_to_u32(RP_PIO4_HI))
-        return (float)trig_double_cos((double)x);
+        return (float)trig_double_cos((__float64)x);
     if (ax >= 0x7f800000)
         return kernel(__math_invalid)(x);
     r = trig_double_rem(x, ax, &n);

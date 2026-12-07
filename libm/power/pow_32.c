@@ -16,12 +16,12 @@
 #include "local-math.h"
 
 /*
- * powf without double hardware; with it, pow_32_64.c, and without
+ * powf without binary64 hardware; with it, pow_32_64.c, and without
  * float hardware, exceptions or rounding modes, pow_32_fixed.c
  */
 #ifndef __MATHF_FIXED
 
-#if !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
+#if !defined(__HAVE_HW_FLOAT64)
 
 /*
  * With float hardware, compute 2^(y log2(x)) with integer arithmetic,

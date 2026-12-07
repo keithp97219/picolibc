@@ -40,10 +40,10 @@
  * ERF_TAIL_LO <= |x|: erfc(x) = e^-x^2 G(1/x - c) / x
  */
 
-/* float uses double for erfc's exp when available */
+/* float uses binary64 for erfc's exp when available */
 #if FLOAT_LEN == 32
 #include "../exponential/exp_core_32.h"
-#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#if defined(__HAVE_HW_FLOAT64)
 #include "../exponential/exp_dbl_inc.h"
 #else
 #include "../exponential/exp_core_inc.h"
@@ -111,7 +111,7 @@ erf_tail(float_t ax)
     return name(exp)(-(ax * ax)) * ((c[0] + (c[1] + dq)) * t);
 }
 
-#if !(FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
+#if !(FLOAT_LEN == 32 && defined(__HAVE_HW_FLOAT64))
 /* e^-(ax^2) g, rounded once */
 static float_t
 erfc_exp_mul(float_t ax, two_t g)
@@ -134,11 +134,11 @@ erfc_tail(float_t ax)
     const __rodata float_t *c;
 
     q = erf_tail_poly(ax, &t, &c);
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#if FLOAT_LEN == 32 && defined(__HAVE_HW_FLOAT64)
     {
-        double d = (double)ax;
+        __float64 d = (__float64)ax;
 
-        return (float_t)(expd(-d * d) * (((double)c[0] + (double)c[1] + (double)q) / d));
+        return (float_t)(expd(-d * d) * (((__float64)c[0] + (__float64)c[1] + (__float64)q) / d));
     }
 #else
     {
@@ -165,11 +165,11 @@ erfc_h(float_t ax)
 #pragma GCC unroll 32
     for (k = ERFC_H_N; k >= 3; k--)
         q = c[k] + d * q;
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#if FLOAT_LEN == 32 && defined(__HAVE_HW_FLOAT64)
     {
-        double dd = (double)d,
-               h = (double)c[0] + (double)c[1] + dd * ((double)c[2] + dd * (double)q),
-               x = (double)ax;
+        __float64 dd = (__float64)d, x = (__float64)ax;
+        __float64 h
+            = (__float64)c[0] + (__float64)c[1] + dd * ((__float64)c[2] + dd * (__float64)q);
 
         return (float_t)(expd(-x * x) * h);
     }

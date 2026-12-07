@@ -44,18 +44,21 @@
 /*
  * __float64 is the binary64 format, double where that is binary64, else
  * long double, and _NEED_FLOAT64 says there is one; __HAVE_HW_FLOAT64
- * when it is in hardware
+ * when it is in hardware, or math-float-path=double says to treat it so.
+ * __float64_t is its evaluation type, like double_t
  */
 #if __SIZEOF_DOUBLE__ == 8
-typedef double __float64;
+typedef double   __float64;
+typedef double_t __float64_t;
 #define _NEED_FLOAT64
 #ifdef __HAVE_HW_DOUBLE
 #define __HAVE_HW_FLOAT64
 #endif
 #elif __SIZEOF_LONG_DOUBLE__ == 8
 typedef long double __float64;
+typedef long double __float64_t;
 #define _NEED_FLOAT64
-#ifdef __HAVE_HW_LONG_DOUBLE
+#if defined(__HAVE_HW_LONG_DOUBLE) || defined(__MATH_FLOAT_PATH_DOUBLE)
 #define __HAVE_HW_FLOAT64
 #endif
 #endif
@@ -249,8 +252,7 @@ int64_to_float(int64_t i)
 
 #ifdef _NEED_FLOAT64
 /* convert a 64-bit integer to __float64 in two exact halves, rounding once */
-#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8 && __SIZEOF_LONG__ < 8 \
-    && !defined(__i386__) && !defined(__hexagon__)
+#if defined(__HAVE_HW_FLOAT64) && __SIZEOF_LONG__ < 8 && !defined(__i386__) && !defined(__hexagon__)
 static __always_inline __float64
 int64_to_float64(int64_t i)
 {

@@ -91,20 +91,20 @@ name(_sincos_ff)(float_t x, two_t *sp, two_t *cp)
     two_t s, c, t;
     int   n;
 #ifdef TRIG_DOUBLE_32
-    uint32_t ax = f32_to_u32(x) & 0x7fffffff;
-    double   r, sv, cv;
+    uint32_t  ax = f32_to_u32(x) & 0x7fffffff;
+    __float64 r, sv, cv;
 
     n = 0;
     if (ax <= f32_to_u32(RP_PIO4_HI))
-        r = (double)name(fabs)(x);
+        r = (__float64)name(fabs)(x);
     else
         r = trig_double_rem(x, ax, &n);
     sv = trig_double_sin(r);
     cv = trig_double_cos(r);
     s.hi = (float)sv;
-    s.lo = (float)(sv - (double)s.hi);
+    s.lo = (float)(sv - (__float64)s.hi);
     c.hi = (float)cv;
-    c.lo = (float)(cv - (double)c.hi);
+    c.lo = (float)(cv - (__float64)c.hi);
 #else
     trig_rem_t y;
 

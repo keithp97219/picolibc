@@ -48,9 +48,9 @@ float_t
 name(sin)(float_t x)
 {
 #ifdef TRIG_DOUBLE_32
-    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
-    double   r, v;
-    int      n;
+    uint32_t  ix = f32_to_u32(x), ax = ix & 0x7fffffff;
+    __float64 r, v;
+    int       n;
 
     if (ax <= f32_to_u32(RP_PIO4_HI)) {
         if (ax == 0)
@@ -58,7 +58,7 @@ name(sin)(float_t x)
         /* x - x^3/6 rounds to x below 2^-12; in float for the exceptions */
         if (ax < 0x39800000)
             return x - x * x * x * 0x1.555556p-3f;
-        return (float)trig_double_sin((double)x);
+        return (float)trig_double_sin((__float64)x);
     }
     if (ax >= 0x7f800000)
         return kernel(__math_invalid)(x);

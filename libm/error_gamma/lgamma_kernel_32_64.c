@@ -36,8 +36,7 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_FLOAT64)
 
 #include "lgamma_kernel_32.h"
 #include "lgamma_kernel_32_64_inc.c"

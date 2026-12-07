@@ -37,8 +37,7 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED)               \
-    && !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
+#if defined(float_t) && !defined(__MATHF_FIXED) && !defined(__HAVE_HW_FLOAT64)
 
 /* log2p1, with 1/ln(2) = log2(e) as a pair */
 #define NAME       log2p1

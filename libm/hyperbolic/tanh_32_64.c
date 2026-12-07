@@ -36,19 +36,18 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_FLOAT64)
 
 #include "../exponential/exp_core_32.h"
 
 #include "../exponential/exp_dbl_inc.h"
 
-/* t / (t + 2) with t = expm1(2|x|), in double */
+/* t / (t + 2) with t = expm1(2|x|), in binary64 */
 float_t
 name(tanh)(float_t x)
 {
-    uint32_t ix = f32_to_u32(x), sign = ix >> 31;
-    double   t;
+    uint32_t  ix = f32_to_u32(x), sign = ix >> 31;
+    __float64 t;
 
     ix &= 0x7fffffff;
     if (ix >= 0x41800000) {
@@ -64,7 +63,7 @@ name(tanh)(float_t x)
             return x;
         return x - x * (x * x) * float_f(0x1.555556p-2);
     }
-    t = expm1d(2.0 * (double)name(fabs)(x));
+    t = expm1d(2.0 * (__float64)name(fabs)(x));
     t = t / (t + 2.0);
     return sign ? -(float_t)t : (float_t)t;
 }

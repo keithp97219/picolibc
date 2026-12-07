@@ -68,8 +68,8 @@ name(tanpi)(float_t x)
     neg = x < 0;
 #ifdef TRIG_DOUBLE_32
     {
-        double s = pi_double_sin((double)r), c = pi_double_cos((double)r);
-        double v = (k & 1) ? -c / s : s / c;
+        __float64 s = pi_double_sin((__float64)r), c = pi_double_cos((__float64)r);
+        __float64 v = (k & 1) ? -c / s : s / c;
 
         return (float)(neg ? -v : v);
     }
