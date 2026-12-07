@@ -1,0 +1,3 @@
+binary32 acos new exh 0.505 0x1.2fa63ep-1 163s*20
+binary32 acos main exh 0.899 -0x1.0a77f4p-1 163s*20
+binary32 acos flt exh 0.765 0x1.f68598p-2 163s*20

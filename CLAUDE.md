@@ -167,3 +167,80 @@ When `AUDIT-REQUEST` changes on this branch, that's a request for another
 audit round. A unit already in `results/audit/` isn't run again unless the
 request says so.
 
+
+## Accuracy rounds
+
+`ACCURACY-REQUEST` asks for an accuracy measurement instead of a test
+round. Its lines name the picolibc builds to measure (`<sha> <branch>`):
+the first is the new math library (call it **new**, labeled "1.8.13" in
+the doc), the second is upstream `main` before the math rework (**main**,
+labeled "1.8.12+"). `main` is on `github.com/picolibc/picolibc`; fetch it
+from there if this fork doesn't have it.
+
+### Goal
+
+Measure picolibc's **binary128** long double functions (aarch64 long
+double is binary128) the way the accuracy paper does, so the numbers
+can sit beside the paper's binary128 GNU libc column in picolibc's
+`doc/math.md`. The paper is Gladman, Innocente, Mather, Ozaki and
+Zimmermann, "Accuracy of Mathematical Functions in Single, Double,
+Double Extended, and Quadruple Precision" (August 2026,
+<https://members.loria.fr/PZimmermann/papers/accuracy.pdf>). Read its
+§1 (error definition, special-value rules, three digits rounded up), §3.1
+(search algorithm) and its quadruple precision section.
+
+The same measurement was done on x86_64 for binary32, binary64 and
+80-bit; `accuracy/README-x86_64.txt` explains exactly how, and
+`accuracy/harness/` holds the scripts used there (paths in them point at
+the x86 machine; adapt them). Follow that method, changed only for
+binary128.
+
+### Method
+
+- Get the paper's programs: `git clone
+  https://gitlab.inria.fr/zimmerma/math_accuracy` and CORE-MATH's worst
+  cases `git clone https://gitlab.inria.fr/core-math/core-math` (look
+  for `src/binary128/*/*.wc`). Read the code before building it. Use the
+  paper's binary128 programs (see `math_accuracy/binary128/`, its
+  `doit*.icx` scripts show how the paper builds and runs
+  `check_sample.c`/`check_sample2.c` for quadruple precision).
+- Build each picolibc commit for `aarch64-linux-gnu` in its default
+  configuration: `scripts/do-aarch64-linux-gnu-configure -Dtests=false
+  -Dmultilib=false` in `builds/build-aarch64-linux-gnu` of a worktree per
+  commit, then `ninja`.
+- Link picolibc into the checker as `accuracy/harness/mkpico.sh` does:
+  `objcopy --prefix-symbols=<lib>_` on the build's `libc.a`, and rename
+  the checker's call to the function under test with `objcopy
+  --redefine-sym`. Compile the checkers with `-fno-builtin`.
+- Search every binary128 function the paper's quadruple precision table
+  lists that picolibc provides (`acosl` ... `tgammal`, two-argument ones
+  with `check_sample2.c`), for both builds. Seed each search with the
+  paper's worst inputs for every library (as `-DWORST` does) and
+  CORE-MATH's binary128 worst cases where they exist.
+- Threshold: the paper's `t = 10^6` (`10^5` for erfc, lgamma, tgamma
+  and the Bessel functions), as many runs and threads as the machine
+  allows. Keep total wall time under about 12 hours; if that isn't
+  enough, do every function at `t = 10^5` first, then `10^6` where time
+  allows, and record which threshold each value used.
+- Also run a few functions through the GNU libc binary128 functions on
+  this machine and compare with the paper's GNU libc column, to show the
+  setup reproduces the paper.
+
+### Results
+
+Push to this branch under `results/accuracy-binary128-<date>/`:
+
+- `results.txt` in the format of `accuracy/results-format.txt`
+  (`<format> <fn> <lib> <exh|search> <err> <input> <time>`, format
+  `binary128`, lib `new` or `main`, err with three digits rounded up as
+  the paper prints it), one line per function and build: the largest
+  error over that cell's runs and the input giving it.
+- `README.txt`: host (CPU, cores, OS, GCC, glibc, MPFR versions), the
+  exact commands and changes to the paper's programs, thresholds and
+  wall time per function, the GNU libc reproduction check, anything that
+  differs from the x86_64 method.
+- The raw checker output, compressed.
+- A short `SUMMARY.md`: the largest errors for **new**, every function
+  where **new** is worse than **main**, and every function over 1 ulp.
+
+Don't fix anything in picolibc; report it.
