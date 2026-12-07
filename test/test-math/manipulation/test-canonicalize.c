@@ -64,16 +64,16 @@ static bool same_ld(const long double *a, const long double *b);
 static void show_ld(const char *what, const long double *x);
 
 /*
- * The values stay in memory and reach the classification macros from
- * volatile objects. On m68k, gcc still passes a long double argument
- * through an FP register, which quiets a signaling NaN and normalizes
- * an unnormal, so the macros can't see those there
+ * The classification macros take their argument by value. Reading a
+ * long double on the m68k FPU loads it into an FP register, which
+ * quiets a signaling NaN and normalizes an unnormal, so those checks
+ * can't see the original encoding there. canonicalizel takes a
+ * pointer and still sees it.
  */
-#define LD(p) (*(const volatile long double *)(p))
-#ifdef __m68k__
-#define BY_VALUE_CHANGES_BITS 1
+#if defined(__m68k__) && defined(__HAVE_68881__)
+#define VALUE_LOSES_ENCODING 1
 #else
-#define BY_VALUE_CHANGES_BITS 0
+#define VALUE_LOSES_ENCODING 0
 #endif
 
 static int
@@ -81,11 +81,11 @@ check_snan(const long double *x, const long double *want)
 {
     int failures = 0;
 
-    if (!BY_VALUE_CHANGES_BITS && !issignaling(LD(x))) {
+    if (!VALUE_LOSES_ENCODING && !issignaling(*x)) {
         printf("sNaN test value is not signaling\n");
         return 1;
     }
-    if (!iscanonical(LD(x))) {
+    if (!iscanonical(*x)) {
         printf("sNaN: iscanonical 0, want 1\n");
         failures++;
     }
@@ -275,9 +275,9 @@ main(void)
         uint64_t    m;
 
         make80(&x, tests[i].se, tests[i].m);
-        if ((iscanonical(LD(&x)) != 0) != canon && !(BY_VALUE_CHANGES_BITS && !canon)) {
+        if ((iscanonical(x) != 0) != canon && !(VALUE_LOSES_ENCODING && !canon)) {
             printf("%s %04x:%016llx: iscanonical %d, want %d\n", tests[i].name, tests[i].se,
-                   (unsigned long long)tests[i].m, iscanonical(LD(&x)) != 0, canon);
+                   (unsigned long long)tests[i].m, iscanonical(x) != 0, canon);
             failures++;
         }
 
