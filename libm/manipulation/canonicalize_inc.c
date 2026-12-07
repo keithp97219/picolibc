@@ -43,14 +43,9 @@ int
 name(canonicalize)(float_t *result_p, const float_t *input_p)
 {
 #if defined(WANT_FLOAT80) || (defined(WANT_FLOAT128) && defined(_DOUBLE_DOUBLE_FLOAT))
-#ifdef WANT_FLOAT80
-    /* test the bits in memory, as the m68k FPU quiets a signaling NaN loaded from there */
-    const union IEEEl2bits *bits = (const void *)input_p;
-    bool snan = bits->bits.exp == LDBL_INF_NAN_EXP && !(bits->bits.manh & 0x40000000)
-        && ((bits->bits.manh & 0x3fffffff) | bits->bits.manl) != 0;
-#endif
-    FENV_SAVE;
+    /* load before saving the environment so a signaling NaN raises invalid */
     float_t input = *input_p;
+    FENV_SAVE;
 
     if (isnan(input)) {
 #ifdef _DOUBLE_DOUBLE_FLOAT
@@ -61,10 +56,6 @@ name(canonicalize)(float_t *result_p, const float_t *input_p)
         input = u.e;
 #endif
         FENV_RESTORE;
-#ifdef WANT_FLOAT80
-        if (snan)
-            kernel(__math_set_invalid)();
-#endif
         *result_p = kernel(__math_invalid)(input);
     } else {
         *result_p = input + float_f(-0.0);
