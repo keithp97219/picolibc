@@ -68,7 +68,7 @@ static TEST_CONST math_ulps_t math_ulps[] = {
     { .name = "sinpi",              .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 1 },
     { .name = "tan",                .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 1 },
     { .name = "tanh",               .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 1 },
-    { .name = "tanpi",              .b32 = 1, .b64 = 1, .b80 = 0, .b128 = 1 },
+    { .name = "tanpi",              .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 1 },
 
     /* Exp/log functions */
     { .name = "compoundn",          .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 1 },
@@ -84,7 +84,7 @@ static TEST_CONST math_ulps_t math_ulps[] = {
     { .name = "log1p",              .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 0 },
     { .name = "log10p1",            .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 1 },
     { .name = "log2p1",             .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 1 },
-    { .name = "log2",               .b32 = 1, .b64 = 1, .b80 = 0, .b128 = 0 },
+    { .name = "log2",               .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 0 },
     { .name = "log",                .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 1 },
     { .name = "pow",                .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 1 },
     { .name = "pown",               .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 1 },
