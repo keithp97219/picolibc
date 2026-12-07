@@ -123,6 +123,13 @@ if(CMAKE_NM)
             -- ${CMAKE_C_COMPILER} ${TARGET_COMPILE_OPTIONS}
     )
   set_tests_properties(check-soft-fp PROPERTIES SKIP_RETURN_CODE 77)
+
+  # libm's internal helpers must not take names from the application
+  add_test(
+    NAME check-libm-names
+    COMMAND "${PICOLIBC_SCRIPTS}/check-libm-names" ${CMAKE_NM} $<TARGET_FILE:c>
+            -- ${CMAKE_C_COMPILER} ${TARGET_COMPILE_OPTIONS}
+    )
 endif()
 
 add_subdirectory(test-ctype)

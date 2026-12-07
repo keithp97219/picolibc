@@ -173,6 +173,9 @@ check_deprecated = find_program(meson.project_source_root() / 'scripts' / 'check
 # 64-bit integer to float conversions (likewise double with hardware
 # double)
 check_soft_fp = find_program(meson.project_source_root() / 'scripts' / 'check-soft-fp')
+
+# libm's internal helpers must not take names from the application
+check_libm_names = find_program(meson.project_source_root() / 'scripts' / 'check-libm-names')
 time_deprecated_src = meson.current_source_dir() / 'test-time-deprecated.c'
 time_deprecated_cmd = cc.cmd_array() + c_args + inc_args
 
@@ -245,6 +248,10 @@ foreach params : targets
   if nm.found()
     test('check-soft-fp' + target,
          check_soft_fp,
+         args: [nm.full_path(), get_variable('lib_c_link' + target), '--'] + cc.cmd_array() + target_c_args,
+         suite: 'test-math')
+    test('check-libm-names' + target,
+         check_libm_names,
          args: [nm.full_path(), get_variable('lib_c_link' + target), '--'] + cc.cmd_array() + target_c_args,
          suite: 'test-math')
   endif
