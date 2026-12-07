@@ -46,6 +46,9 @@
 
 #define two_t                  name(two)
 
+/* helpers which may be out of line, named outside the user namespace */
+#define libm_private(a) name(__math_##a##_)
+
 /*
  * inline the float pair helpers when the format is in hardware; not
  * in arm (a32) code, where gcc 15 fails to compile acosh
@@ -215,7 +218,7 @@ f_to_two(float_t x)
 }
 
 /* v + t for t far below an ulp of v, rounded in the current mode, raising inexact */
-#define f_nudge name(f_nudge_)
+#define f_nudge libm_private(f_nudge)
 
 static libm_inline float_t
 f_nudge(float_t v, float_t t)
@@ -284,7 +287,7 @@ f_nudge(float_t v, float_t t)
 #ifndef __HAVE_FAST_FMA_F
 #define SPLIT       (float_f(SPLIT_VAL) + float_f(1.0))
 #define SPLIT_SCALE (2 * float_f(SPLIT_VAL))
-#define f_split     name(split)
+#define f_split     libm_private(f_split)
 
 /* split by masking bits when the format is in software */
 #if (FLOAT_LEN == 32 && !defined(__HAVE_HW_FLOAT))                                 \
@@ -295,8 +298,8 @@ f_nudge(float_t v, float_t t)
 #ifdef SPLIT_BITS
 #define f_split_small f_split
 #else
-#define f_split_small name(split_small_)
-#define f_split_big   name(split_big_)
+#define f_split_small libm_private(f_split_small)
+#define f_split_big   libm_private(f_split_big)
 
 /* largest value Veltkamp's split takes without overflow */
 #define SPLIT_MAX     (FLOAT_MAX / SPLIT_SCALE)
@@ -400,7 +403,7 @@ f_split(float_t x)
 HIDDEN two_t f_split(float_t x);
 #endif
 
-#define f_mul_f_err name(f_mul_f_err_)
+#define f_mul_f_err libm_private(f_mul_f_err)
 
 /* x y - hi exactly, for hi = x y rounded, |hi| <= FLOAT_MAX / 2, no underflow */
 #if defined(__MATH_PAIR_DEFINE_f_mul_f_err) || __MATH_PAIR_INLINE_MEDIUM
@@ -423,7 +426,7 @@ f_mul_f_err(float_t x, float_t y, float_t hi)
 HIDDEN float_t f_mul_f_err(float_t x, float_t y, float_t hi);
 #endif
 
-#define f_mul_f_err_small name(f_mul_f_err_small_)
+#define f_mul_f_err_small libm_private(f_mul_f_err_small)
 
 /* f_mul_f_err for |x|, |y| <= SPLIT_MAX */
 #if defined(__MATH_PAIR_DEFINE_f_mul_f_err_small) || __MATH_PAIR_INLINE_SMALL
@@ -460,7 +463,7 @@ HIDDEN float_t f_mul_f_err_small(float_t x, float_t y, float_t hi);
 #endif
 
 /* x + y exactly as hi + lo, for |x| >= |y| or x zero: Fast2Sum */
-#define f_add_f_ord name(f_add_f_ord_)
+#define f_add_f_ord libm_private(f_add_f_ord)
 
 #if defined(__MATH_PAIR_DEFINE_f_add_f_ord) || __MATH_PAIR_INLINE_SMALL
 #ifdef __MATH_PAIR_DEFINE_f_add_f_ord
@@ -483,7 +486,7 @@ f_add_f_ord(float_t x, float_t y)
 HIDDEN two_t f_add_f_ord(float_t x, float_t y);
 #endif
 
-#define f_scale_tiny name(f_scale_tiny_)
+#define f_scale_tiny libm_private(f_scale_tiny)
 
 /*
  * (hi + lo) / s for s a power of two, |hi| > |lo|, where the result may
@@ -520,7 +523,7 @@ HIDDEN float_t f_scale_tiny(float_t hi, float_t lo, float_t s);
 #endif
 
 /* a + b exactly as hi + lo: 2Sum, with lo zero when the sum overflows */
-#define f_add_f name(f_add_f_)
+#define f_add_f libm_private(f_add_f)
 
 #if defined(__MATH_PAIR_DEFINE_f_add_f) || __MATH_PAIR_INLINE_MEDIUM
 #ifdef __MATH_PAIR_DEFINE_f_add_f
@@ -552,7 +555,7 @@ HIDDEN two_t f_add_f(float_t a, float_t b);
 #endif
 
 /* x + y: DWPlusFP */
-#define two_add_f name(two_add_f_)
+#define two_add_f libm_private(two_add_f)
 
 #if defined(__MATH_PAIR_DEFINE_two_add_f) || __MATH_PAIR_INLINE_SMALL
 #ifdef __MATH_PAIR_DEFINE_two_add_f
@@ -574,7 +577,7 @@ HIDDEN two_t two_add_f(two_t x, float_t y);
 #endif
 
 /* x + y: AccurateDWPlusDW */
-#define two_add_two name(two_add_two_)
+#define two_add_two libm_private(two_add_two)
 
 #if defined(__MATH_PAIR_DEFINE_two_add_two) || __MATH_PAIR_INLINE_MEDIUM
 #ifdef __MATH_PAIR_DEFINE_two_add_two
@@ -599,7 +602,7 @@ HIDDEN two_t two_add_two(two_t x, two_t y);
 #endif
 
 #ifndef __HAVE_FAST_FMA_F
-#define f_mul_f_scaled name(f_mul_f_scaled_)
+#define f_mul_f_scaled libm_private(f_mul_f_scaled)
 
 /* f_mul_f_special near overflow and underflow, scaling the factors with frexp */
 #if defined(__MATH_PAIR_DEFINE_f_mul_f_scaled) || __MATH_PAIR_INLINE_RARE
@@ -648,7 +651,7 @@ HIDDEN two_t f_mul_f_scaled(float_t x, float_t y);
  * x y as hi + lo: 2MultFMA, or Dekker's TwoProduct on Veltkamp halves
  * scaled to avoid overflow; zero, infinite and NaN products have lo zero
  */
-#define f_mul_f_special name(f_mul_f_special_)
+#define f_mul_f_special libm_private(f_mul_f_special)
 
 #if defined(__MATH_PAIR_DEFINE_f_mul_f_special) || __MATH_PAIR_INLINE_SMALL_FMA
 #ifdef __MATH_PAIR_DEFINE_f_mul_f_special
@@ -692,7 +695,7 @@ HIDDEN two_t f_mul_f_special(float_t x, float_t y);
 #endif
 
 /* x y: DWTimesFP, passing through zero, infinite and NaN products */
-#define two_mul_f_special name(two_mul_f_special_)
+#define two_mul_f_special libm_private(two_mul_f_special)
 
 #if defined(__MATH_PAIR_DEFINE_two_mul_f_special) || __MATH_PAIR_INLINE_SMALL_FMA
 #ifdef __MATH_PAIR_DEFINE_two_mul_f_special
@@ -723,7 +726,7 @@ HIDDEN two_t two_mul_f_special(two_t x, float_t y);
 #endif
 
 /* x y: DWTimesDW, passing through zero, infinite and NaN products */
-#define two_mul_two_special name(two_mul_two_special_)
+#define two_mul_two_special libm_private(two_mul_two_special)
 
 #if defined(__MATH_PAIR_DEFINE_two_mul_two_special) || __MATH_PAIR_INLINE_SMALL_FMA
 #ifdef __MATH_PAIR_DEFINE_two_mul_two_special
@@ -756,7 +759,7 @@ HIDDEN two_t two_mul_two_special(two_t x, two_t y);
 /* float pair operations without special cases, for finite values in range */
 
 #ifndef __HAVE_FAST_FMA_F
-#define f_mul_f_big name(f_mul_f_big_)
+#define f_mul_f_big libm_private(f_mul_f_big)
 
 /* f_mul_f for huge factors or products */
 #if defined(__MATH_PAIR_DEFINE_f_mul_f_big) || __MATH_PAIR_INLINE_RARE
@@ -786,7 +789,7 @@ HIDDEN two_t f_mul_f_big(float_t x, float_t y, float_t hi);
 #endif
 #endif
 
-#define f_mul_f name(f_mul_f_)
+#define f_mul_f libm_private(f_mul_f)
 
 /*
  * x y as hi + lo: 2MultFMA, or TwoProduct on Veltkamp halves; exact
@@ -819,7 +822,7 @@ HIDDEN two_t f_mul_f(float_t x, float_t y);
 #endif
 
 /* x y: DWTimesFP */
-#define two_mul_f name(two_mul_f_)
+#define two_mul_f libm_private(two_mul_f)
 
 #if defined(__MATH_PAIR_DEFINE_two_mul_f) || __MATH_PAIR_INLINE_SMALL_FMA
 #ifdef __MATH_PAIR_DEFINE_two_mul_f
@@ -853,7 +856,7 @@ HIDDEN two_t two_mul_f(two_t x, float_t y);
 #endif
 
 /* x y: DWTimesDW */
-#define two_mul_two name(two_mul_two_)
+#define two_mul_two libm_private(two_mul_two)
 
 #if defined(__MATH_PAIR_DEFINE_two_mul_two) || __MATH_PAIR_INLINE_SMALL_FMA
 #ifdef __MATH_PAIR_DEFINE_two_mul_two
@@ -890,7 +893,7 @@ HIDDEN two_t two_mul_two(two_t x, two_t y);
  * x y and x y for pairs, unchecked: for factors at most SPLIT_MAX whose
  * products stay finite and normal, as where the arguments are reduced
  */
-#define f_mul_f_bounded name(f_mul_f_bounded_)
+#define f_mul_f_bounded libm_private(f_mul_f_bounded)
 
 static __math_pair_inline two_t
 f_mul_f_bounded(float_t x, float_t y)
@@ -903,7 +906,7 @@ f_mul_f_bounded(float_t x, float_t y)
 #endif
 }
 
-#define two_mul_two_bounded name(two_mul_two_bounded_)
+#define two_mul_two_bounded libm_private(two_mul_two_bounded)
 
 static __math_pair_inline two_t
 two_mul_two_bounded(two_t x, two_t y)
@@ -913,7 +916,7 @@ two_mul_two_bounded(two_t x, two_t y)
     return f_add_f_ord(c.hi, c.lo + (x.hi * y.lo + x.lo * y.hi));
 }
 
-#define two_add_two_sloppy name(two_add_two_sloppy_)
+#define two_add_two_sloppy libm_private(two_add_two_sloppy)
 
 /* x + y, accurate unless x and y nearly cancel: SloppyDWPlusDW */
 #if defined(__MATH_PAIR_DEFINE_two_add_two_sloppy) || __MATH_PAIR_INLINE_SMALL
@@ -938,7 +941,7 @@ HIDDEN two_t two_add_two_sloppy(two_t x, two_t y);
 #endif
 
 /* x / y: DWDivDW */
-#define two_div_two name(two_div_two_)
+#define two_div_two libm_private(two_div_two)
 
 #if defined(__MATH_PAIR_DEFINE_two_div_two) || __MATH_PAIR_INLINE_MEDIUM
 #ifdef __MATH_PAIR_DEFINE_two_div_two
@@ -960,7 +963,7 @@ two_div_two(two_t x, two_t y)
 HIDDEN two_t two_div_two(two_t x, two_t y);
 #endif
 
-#define two_sqrt name(two_sqrt_)
+#define two_sqrt libm_private(two_sqrt)
 
 /* sqrt(x) for x.hi positive and finite: DWSqrt */
 #if defined(__MATH_PAIR_DEFINE_two_sqrt) || __MATH_PAIR_INLINE_MEDIUM
@@ -983,7 +986,7 @@ two_sqrt(two_t x)
 HIDDEN two_t two_sqrt(two_t x);
 #endif
 
-#define two_sum_sign name(two_sum_sign_)
+#define two_sum_sign libm_private(two_sum_sign)
 
 /* sign of the exact sum of the 8 terms, by growing a nonoverlapping expansion without zeros */
 static __noinline __unused int
@@ -1043,7 +1046,7 @@ two_sum_sign(const float_t *terms)
 #endif
 
 /* x / y: DWDivFP, scaled, passing through zero, infinite and NaN operands */
-#define two_div_f_special name(two_div_f_special_)
+#define two_div_f_special libm_private(two_div_f_special)
 
 #if defined(__MATH_PAIR_DEFINE_two_div_f_special) || __MATH_PAIR_INLINE_LARGE
 #ifdef __MATH_PAIR_DEFINE_two_div_f_special
@@ -1090,7 +1093,7 @@ HIDDEN two_t two_div_f_special(two_t x, float_t y);
 #endif
 
 /* x / y: DWDivDW, scaled, passing through zero, infinite and NaN operands */
-#define two_div_two_special name(two_div_two_special_)
+#define two_div_two_special libm_private(two_div_two_special)
 
 #if defined(__MATH_PAIR_DEFINE_two_div_two_special) || __MATH_PAIR_INLINE_LARGE
 #ifdef __MATH_PAIR_DEFINE_two_div_two_special
