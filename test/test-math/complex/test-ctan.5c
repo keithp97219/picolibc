@@ -57,6 +57,13 @@ complex[] worst_values = {
 	/* large |y|, where the old code returned NaN */
 	cmplx(0x1.54d1588c9e78ep+15, 0x1.7cda0eb72c9cep+10),
 	cmplx(-0x1.b560372d29c870p+86, 0x1.79cc7a69f11f30p+2),
+	/* large |y|, where rounding e^-2|y| cost an ulp */
+	cmplx(-0x1.744130p-59, -0x1.90ed5cp+4),
+	cmplx(-0x1.cca640p+2, 0x1.8f10b8p+3),
+	cmplx(-0x1.ddd2888eaf7ea0p+1, -0x1.f5cfd8a3a8e090p+7),
+	cmplx(0x1.adfd6f254eb090p+6, 0x1.9fd16c721739d0p+4),
+	cmplx(-0x1.075ae220eac4746ep-2, -0x1.04829639e5a37b5cp+4),
+	cmplx(-0x1.f657b2082469d52ep-1, -0x1.dd0a76d79ef360bep+9),
 	/* binary32 near a pole with |y| = 11, where the split of the denominator overflowed */
 	cmplx(-0x1.f37c8ap+95, 0x1.6p+3),
 };
