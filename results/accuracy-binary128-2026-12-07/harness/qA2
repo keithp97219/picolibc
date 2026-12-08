@@ -1,0 +1,14 @@
+new atan2pi 10000
+main atan2pi 10000
+new compoundn 10000
+main compoundn 10000
+new pown 10000
+main pown 10000
+new rootn 10000
+main rootn 10000
+glibc acos 10000
+glibc exp 10000
+glibc log1p 10000
+glibc sin 10000
+glibc erfc 1000
+glibc pow 10000
