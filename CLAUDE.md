@@ -244,3 +244,61 @@ Push to this branch under `results/accuracy-binary128-<date>/`:
   where **new** is worse than **main**, and every function over 1 ulp.
 
 Don't fix anything in picolibc; report it.
+
+## CI rounds
+
+`CI-REQUEST` asks you to reproduce picolibc's GitHub `linux-arm` CI jobs
+for the Linux-hosted targets on this hardware. Its first line is
+`<sha> <repository URL> <ref>`; fetch that ref from that repository
+(it may not be on this fork) and check out the sha:
+
+```sh
+read sha url ref < CI-REQUEST
+git fetch "$url" "$ref"
+git worktree add --detach ../picolibc-ci "$sha"
+cd ../picolibc-ci
+```
+
+Why here: libgcc's soft-float binary128 raises exceptions by running
+real FP instructions, so the FPSR flags come from hardware. QEMU
+emulates them, so emulated runs can miss exception differences, and
+the `-native` tests compare glibc's results and flags against the
+test vectors.
+
+Run these 12 configurations, each in its own build directory
+`builds/build-<target>-<n>-<buildtype>`; n indexes the flag sets
+below. Use the CI's meson, `/opt/picolibc-ci/meson-stable/bin`, if it
+exists; otherwise use the system meson and say so.
+
+Targets: `aarch64-linux-gnu`, and `arm-linux-gnueabihf` if AArch32
+works (see Host check). Build types: `release` and `minsize`.
+
+Flag sets:
+
+0. `-Dsanitize=undefined`
+1. `-Dsanitize=undefined -Dio-float-exact=false -Dio-long-long=true -Dio-percent-b=true -Dio-long-double=true -Dwant-math-errno=true -Dsingle-thread=true -Dmb-capable=true -Dmb-extended-charsets=true -Dprintf-small-ultoa=true -Dprintf-percent-n=true -Dstrcmp-pair=true`
+2. `-Danalyzer=true -Dformat-default=integer -Dfreestanding=true -Dwant-math-errno=true -Dassert-verbose=true -Dfast-bufio=true -Dstdio-locking=true -Dstdio-exit-flush=true -Dfstat-bufsiz=true -Dmalloc-small-bucket=1024 -Dfast-memfuncs=true`
+
+```sh
+../../scripts/do-<target>-configure -Dwerror=true -Ddebug=false <flags> --buildtype <buildtype> > configure.log 2>&1 &&
+ninja > ninja.log 2>&1 &&
+meson test -t 20 --print-errorlogs > test.log 2>&1
+```
+
+Don't stop at the first failing configuration; run all of them. No
+stress runs this time.
+
+Report in `results/ci-<YYYY-MM-DD>-<short sha>/`:
+
+- `SUMMARY.md`: the host details (as in Reporting); one line per
+  configuration with its Ok/Fail/Expected Fail/Skipped/Timeout counts;
+  then each failing test, with every configuration it failed in, and
+  its error output copied **verbatim**. For test-math programs, that
+  means every line naming an input with `got`/`want` and `ulp`, every
+  exception or errno mismatch line, and the `{ "name", ... } /* host */`
+  rows that come before a `FAILED` line.
+- `<config>/meson-testlog.txt.gz` for each configuration that had a
+  failure.
+
+Commit and push as in Reporting. When `CI-REQUEST` changes on this
+branch, that's a request for another CI round.
