@@ -302,3 +302,7 @@ Report in `results/ci-<YYYY-MM-DD>-<short sha>/`:
 
 Commit and push as in Reporting. When `CI-REQUEST` changes on this
 branch, that's a request for another CI round.
+
+If a CI round is still running when `CI-REQUEST` changes, stop it.
+Report any failures it has already found, under its own results
+directory and marked partial. Then run the new request.
